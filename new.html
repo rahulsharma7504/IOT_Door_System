@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeShield Voice Control</title>
+</head>
+<body>
+<h2>🏠 HomeShield</h2>
+
+<button onclick="startVoice()">🎤 Speak Command</button>
+<p id="status">Ready...</p>
+
+<script>
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("status").innerText =
+      "Voice recognition not supported";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US"; 
+
+  
+
+  recognition.onresult = function(event) {
+    let cmd = event.results[0][0].transcript.toLowerCase();
+    document.getElementById("status").innerText = "You said: " + cmd;
+
+    if (cmd.includes("turn on") && cmd.includes("light"))
+      fetch("/light/on");
+
+    else if (cmd.includes("turn off") && cmd.includes("light"))
+      fetch("/light/off");
+
+    else if (cmd.includes("turn on") && cmd.includes("fan"))
+      fetch("/fan/on");
+
+    else if (cmd.includes("turn off") && cmd.includes("fan"))
+      fetch("/fan/off");
+
+    else if (cmd.includes("open") && cmd.includes("door"))
+      fetch("/door/open");
+
+    else if (cmd.includes("close") && cmd.includes("door"))
+      fetch("/door/close");
+
+    else if (cmd.includes("turn on") && cmd.includes("buzzer"))
+      fetch("/buzzer/on");
+
+    else if (cmd.includes("turn off") && cmd.includes("buzzer"))
+      fetch("/buzzer/off");
+
+    else
+      document.getElementById("status").innerText =
+        "Command not recognized";
+  };
+
+  recognition.start();
+}
+</script>
+</body>
+</html>
